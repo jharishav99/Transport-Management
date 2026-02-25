@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TransportManagement")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+039bdca6ae35b27e40c50a66e3599c79698676df")]
 [assembly: System.Reflection.AssemblyProductAttribute("TransportManagement")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TransportManagement")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

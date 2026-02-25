@@ -1,26 +1,87 @@
+############################
+# Build folders
+############################
+bin/
+obj/
+out/
 
-# Compiled class file
-*.class
+############################
+# Visual Studio
+############################
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vsidx
 
-# Log file
+############################
+# Rider / VS Code
+############################
+.idea/
+.vscode/
+
+############################
+# Logs
+############################
 *.log
 
-# BlueJ files
-*.ctxt
+############################
+# OS Files
+############################
+.DS_Store
+Thumbs.db
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+############################
+# NuGet
+############################
+*.nupkg
+packages/
+.nuget/
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+############################
+# Publish output
+############################
+publish/
+wwwroot/dist/
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
->>>>>>> ccc66bc3a87970a3d014176845a02e08f2814c6f
+############################
+# Entity Framework Core
+############################
+*.dbmdl
+*.jfm
+
+############################
+# Secrets / Config
+############################
+appsettings.Development.json
+secrets.json
+
+############################
+# Node (if using React/Angular/Vue)
+############################
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+############################
+# Coverage / Test Results
+############################
+TestResults/
+*.coverage
+*.coveragexml
+coverage/
+
+############################
+# Resharper
+############################
+_ReSharper*/
+*.DotSettings.user
+
+############################
+# Azure / Publish Profiles
+############################
+*.Publish.xml
+*.pubxml
+*.pubxml.user
