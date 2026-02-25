@@ -20,7 +20,7 @@ namespace TransportManagement.Models
         public int RouteID { get; set; }
 
         [ForeignKey("RouteID")]
-        public Route Route { get; set; }
+        public TransportRoute Route { get; set; }
 
         [Required]
         public DateTime DepartureDate { get; set; }

@@ -89,7 +89,7 @@ namespace TransportManagement.Migrations
                     b.ToTable("Passengers");
                 });
 
-            modelBuilder.Entity("TransportManagement.Models.Route", b =>
+            modelBuilder.Entity("TransportManagement.Models.TransportRoute", b =>
                 {
                     b.Property<int>("RouteID")
                         .ValueGeneratedOnAdd()
@@ -209,7 +209,7 @@ namespace TransportManagement.Migrations
 
             modelBuilder.Entity("TransportManagement.Models.Trip", b =>
                 {
-                    b.HasOne("TransportManagement.Models.Route", "Route")
+                    b.HasOne("TransportManagement.Models.TransportRoute", "Route")
                         .WithMany()
                         .HasForeignKey("RouteID")
                         .OnDelete(DeleteBehavior.Cascade)

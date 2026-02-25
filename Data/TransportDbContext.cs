@@ -11,7 +11,7 @@ namespace TransportManagement.Data
         }
 
         public DbSet<Vehicle> Vehicles { get; set; }
-        public DbSet<Models.Route> Routes { get; set; }
+        public DbSet<Models.TransportRoute> Routes { get; set; }
         public DbSet<Trip> Trips { get; set; }
         public DbSet<Passenger> Passengers { get; set; }
         public DbSet<Booking> Bookings { get; set; }

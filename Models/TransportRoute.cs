@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TransportManagement.Models
 {
-    public class Route
+    public class TransportRoute
     {
         [Key]
         public int RouteID { get; set; }
