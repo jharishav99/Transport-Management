@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TransportManagement;
 using TransportManagement.Data; // Ensure this matches your namespace
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,15 +40,23 @@ builder.Services.AddRazorPages();
 var app = builder.Build();
 
 // 5. Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
+//if (app.Environment.IsDevelopment())
+//{
+//    app.UseMigrationsEndPoint();
+//}
+if (!app.Environment.IsDevelopment())
 {
-    app.UseMigrationsEndPoint();
+app.UseExceptionHandler("/Home/Error");
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+app.UseDeveloperExceptionPage();
 }
+//else
+//{
+//    app.UseExceptionHandler("/Home/Error");
+//    app.UseHsts();
+//}
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
@@ -62,5 +71,10 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+var scope = app.Services.CreateScope();
+var context = scope.ServiceProvider.GetRequiredService<TransportManagement.Data.TransportDbContext>();
+
+var runner = new TransportManagementApp(context);
+runner.Run();
 
 app.Run();
