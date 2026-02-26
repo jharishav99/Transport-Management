@@ -1,53 +1,96 @@
 ﻿@model IEnumerable<TransportManagement.Models.Vehicle>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Vehicle Management";
 }
 
-<h1>Index</h1>
+<div class="container mt-4">
+    <h2>Vehicle Fleet Management</h2>
+    <hr />
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Model)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Capacity)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Type)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Model)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Capacity)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Type)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.VehicleID">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.VehicleID">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.VehicleID">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    Register New Vehicle
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddVehicle" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Model Name</label>
+                            <input name="Model" type="text" class="form-control" required placeholder="e.g. Toyota Coaster" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Type</label>
+                            <select name="Type" class="form-select" required>
+                                <option value="">Select Type</option>
+                                <option value="Bus">Bus</option>
+                                <option value="Van">Van</option>
+                                <option value="Minibus">Minibus</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Capacity</label>
+                            <input name="Capacity" type="number" class="form-control" required placeholder="e.g. 22" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="Status" class="form-select">
+                                <option value="Available">Available</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="On Trip">On Trip</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Add Vehicle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-hover border shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Model</th>
+                        <th>Type</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.VehicleID</td>
+                                <td>@item.Model</td>
+                                <td>@item.Type</td>
+                                <td>@item.Capacity</td>
+                                <td>
+                                    <span class="badge @(item.Status == "Available" ? "bg-success" : "bg-warning text-dark")">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="DeleteVehicle" method="post" onsubmit="return confirm('Remove this vehicle from the fleet?');">
+                                        <input type="hidden" name="vehicleId" value="@item.VehicleID" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No vehicles registered yet.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

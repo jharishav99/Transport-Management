@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TransportManagement.Data;
 using TransportManagement.Models;
@@ -19,139 +14,51 @@ namespace TransportManagement.Controllers
             _context = context;
         }
 
-        // GET: Passengers
+        // FIX: Added Index method so the page loads when you click "Passengers" in the menu
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Passengers.ToListAsync());
+            var passengers = await _context.Passengers.ToListAsync();
+            return View(passengers); // Looks for Views/Passengers/Index.cshtml
         }
 
-        // GET: Passengers/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var passenger = await _context.Passengers
-                .FirstOrDefaultAsync(m => m.PassengerID == id);
-            if (passenger == null)
-            {
-                return NotFound();
-            }
-
-            return View(passenger);
-        }
-
-        // GET: Passengers/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: Passengers/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // ▪ Management: Adding a passenger
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PassengerID,FirstName,Gender,Age,Email,PhoneNumber")] Passenger passenger)
+        public async Task<IActionResult> AddPassenger(Passenger passenger)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(passenger);
+                _context.Passengers.Add(passenger);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index)); // Redirect back to the list
             }
-            return View(passenger);
+            return View("Index", await _context.Passengers.ToListAsync());
         }
 
-        // GET: Passengers/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var passenger = await _context.Passengers.FindAsync(id);
-            if (passenger == null)
-            {
-                return NotFound();
-            }
-            return View(passenger);
-        }
-
-        // POST: Passengers/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // ▪ Management: Updating a passenger
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("PassengerID,FirstName,Gender,Age,Email,PhoneNumber")] Passenger passenger)
+        public async Task<IActionResult> UpdatePassenger(Passenger passenger)
         {
-            if (id != passenger.PassengerID)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(passenger);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!PassengerExists(passenger.PassengerID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(passenger);
-        }
-
-        // GET: Passengers/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var passenger = await _context.Passengers
-                .FirstOrDefaultAsync(m => m.PassengerID == id);
-            if (passenger == null)
-            {
-                return NotFound();
-            }
-
-            return View(passenger);
-        }
-
-        // POST: Passengers/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var passenger = await _context.Passengers.FindAsync(id);
-            if (passenger != null)
-            {
-                _context.Passengers.Remove(passenger);
-            }
-
+            _context.Update(passenger);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool PassengerExists(int id)
+        // ▪ Booking Retrieval: getBookingsByPassenger
+        // Requirement: Throw exception if no bookings exist for the passenger
+        [HttpGet]
+        public async Task<IActionResult> GetBookingsByPassenger(int passengerId)
         {
-            return _context.Passengers.Any(e => e.PassengerID == id);
+            var bookings = await _context.Bookings
+                .Where(b => b.PassengerID == passengerId)
+                .ToListAsync();
+
+            if (bookings == null || !bookings.Any())
+            {
+                // Note: Replace with your custom BookingNotFoundException once the folder is ready
+                throw new Exception("BookingNotFoundException: No bookings found for this passenger.");
+            }
+
+            return View("Index", bookings); // Shows the specific bookings on the passenger page
         }
     }
 }

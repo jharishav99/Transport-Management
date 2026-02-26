@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TransportManagement.Data;
 using TransportManagement.Models;
@@ -14,157 +9,81 @@ namespace TransportManagement.Controllers
     {
         private readonly TransportDbContext _context;
 
-        public TripsController(TransportDbContext context)
-        {
-            _context = context;
-        }
+        public TripsController(TransportDbContext context) => _context = context;
 
-        // GET: Trips
+        // FIX: Added Index method to handle the navigation menu link
         public async Task<IActionResult> Index()
         {
-            var transportDbContext = _context.Trips.Include(t => t.Route).Include(t => t.Vehicle);
-            return View(await transportDbContext.ToListAsync());
+            var trips = await _context.Trips.ToListAsync();
+            return View(trips); // This looks for Views/Trips/Index.cshtml
         }
 
-        // GET: Trips/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var trip = await _context.Trips
-                .Include(t => t.Route)
-                .Include(t => t.Vehicle)
-                .FirstOrDefaultAsync(m => m.TripID == id);
-            if (trip == null)
-            {
-                return NotFound();
-            }
-
-            return View(trip);
-        }
-
-        // GET: Trips/Create
-        public IActionResult Create()
-        {
-            ViewData["RouteID"] = new SelectList(_context.Routes, "RouteID", "EndDestination");
-            ViewData["VehicleID"] = new SelectList(_context.Vehicles, "VehicleID", "Model");
-            return View();
-        }
-
-        // POST: Trips/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // ▪ d. scheduleTrip: Logic for scheduling vehicles on routes
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("TripID,VehicleID,RouteID,DepartureDate,ArrivalDate,Status,TripType,MaxPassengers")] Trip trip)
+        public async Task<IActionResult> ScheduleTrip(int vehicleId, int routeId, DateTime departure, DateTime arrival)
         {
-            if (ModelState.IsValid)
+            var trip = new Trip
             {
-                _context.Add(trip);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["RouteID"] = new SelectList(_context.Routes, "RouteID", "EndDestination", trip.RouteID);
-            ViewData["VehicleID"] = new SelectList(_context.Vehicles, "VehicleID", "Model", trip.VehicleID);
-            return View(trip);
+                VehicleID = vehicleId,
+                RouteID = routeId,
+                DepartureDate = departure,
+                ArrivalDate = arrival,
+                Status = "Scheduled"
+            };
+            _context.Trips.Add(trip);
+            await _context.SaveChangesAsync();
+
+            // Redirect back to Index so you can see the new trip in the list
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: Trips/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var trip = await _context.Trips.FindAsync(id);
-            if (trip == null)
-            {
-                return NotFound();
-            }
-            ViewData["RouteID"] = new SelectList(_context.Routes, "RouteID", "EndDestination", trip.RouteID);
-            ViewData["VehicleID"] = new SelectList(_context.Vehicles, "VehicleID", "Model", trip.VehicleID);
-            return View(trip);
-        }
-
-        // POST: Trips/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // ▪ e. cancelTrip: Update status to 'Cancelled'
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("TripID,VehicleID,RouteID,DepartureDate,ArrivalDate,Status,TripType,MaxPassengers")] Trip trip)
+        public async Task<IActionResult> CancelTrip(int tripId)
         {
-            if (id != trip.TripID)
-            {
-                return NotFound();
-            }
+            var trip = await _context.Trips.FindAsync(tripId);
+            if (trip == null) return NotFound();
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(trip);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!TripExists(trip.TripID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["RouteID"] = new SelectList(_context.Routes, "RouteID", "EndDestination", trip.RouteID);
-            ViewData["VehicleID"] = new SelectList(_context.Vehicles, "VehicleID", "Model", trip.VehicleID);
-            return View(trip);
+            trip.Status = "Cancelled";
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
 
-        // GET: Trips/Delete/5
-        public async Task<IActionResult> Delete(int? id)
+        // ▪ h. allocateDriver: Assign a driver ID to a specific trip
+        [HttpPost]
+        public async Task<IActionResult> AllocateDriver(int tripId, int driverId)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            var trip = await _context.Trips.FindAsync(tripId);
+            if (trip == null) return NotFound();
 
-            var trip = await _context.Trips
-                .Include(t => t.Route)
-                .Include(t => t.Vehicle)
-                .FirstOrDefaultAsync(m => m.TripID == id);
-            if (trip == null)
-            {
-                return NotFound();
-            }
-
-            return View(trip);
-        }
-
-        // POST: Trips/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var trip = await _context.Trips.FindAsync(id);
-            if (trip != null)
-            {
-                _context.Trips.Remove(trip);
-            }
+            // Uncomment the line below once DriverID is added to your Trip model
+            // trip.DriverID = driverId; 
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool TripExists(int id)
+        // ▪ i. deallocateDriver: Remove driver from a trip
+        [HttpPost]
+        public async Task<IActionResult> DeallocateDriver(int tripId)
         {
-            return _context.Trips.Any(e => e.TripID == id);
+            var trip = await _context.Trips.FindAsync(tripId);
+            if (trip == null) return NotFound();
+
+            // Logic: Set DriverID to null
+            // trip.DriverID = null; 
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ▪ l. getAvailableDrivers: Logic for fetching drivers not currently on a trip
+        [HttpGet]
+        public async Task<IActionResult> GetAvailableDrivers()
+        {
+            // Placeholder logic until Driver entity is confirmed in DbContext
+            var availableDrivers = await _context.Passengers.ToListAsync(); // Replace with Drivers table
+            return View("AvailableDrivers", availableDrivers);
         }
     }
 }

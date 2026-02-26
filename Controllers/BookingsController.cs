@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TransportManagement.Data;
 using TransportManagement.Models;
@@ -14,157 +9,64 @@ namespace TransportManagement.Controllers
     {
         private readonly TransportDbContext _context;
 
-        public BookingsController(TransportDbContext context)
-        {
-            _context = context;
-        }
+        public BookingsController(TransportDbContext context) => _context = context;
 
-        // GET: Bookings
+        // FIX: Added Index method so the page actually loads when you click the menu!
         public async Task<IActionResult> Index()
         {
-            var transportDbContext = _context.Bookings.Include(b => b.Passenger).Include(b => b.Trip);
-            return View(await transportDbContext.ToListAsync());
+            // This retrieves all bookings to show on the page
+            var bookings = await _context.Bookings.ToListAsync();
+            return View(bookings);
         }
 
-        // GET: Bookings/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var booking = await _context.Bookings
-                .Include(b => b.Passenger)
-                .Include(b => b.Trip)
-                .FirstOrDefaultAsync(m => m.BookingID == id);
-            if (booking == null)
-            {
-                return NotFound();
-            }
-
-            return View(booking);
-        }
-
-        // GET: Bookings/Create
-        public IActionResult Create()
-        {
-            ViewData["PassengerID"] = new SelectList(_context.Passengers, "PassengerID", "Email");
-            ViewData["TripID"] = new SelectList(_context.Trips, "TripID", "TripID");
-            return View();
-        }
-
-        // POST: Bookings/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // ▪ Booking trips for passengers
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("BookingID,TripID,PassengerID,BookingDate,Status")] Booking booking)
+        public async Task<IActionResult> BookTrip(int tripId, int passengerId)
         {
-            if (ModelState.IsValid)
+            var booking = new Booking
             {
-                _context.Add(booking);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["PassengerID"] = new SelectList(_context.Passengers, "PassengerID", "Email", booking.PassengerID);
-            ViewData["TripID"] = new SelectList(_context.Trips, "TripID", "TripID", booking.TripID);
-            return View(booking);
+                TripID = tripId,
+                PassengerID = passengerId,
+                BookingDate = DateTime.Now, //
+                Status = "Confirmed" //
+            };
+            _context.Bookings.Add(booking);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index)); // Return to page instead of showing 'true'
         }
 
-        // GET: Bookings/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var booking = await _context.Bookings.FindAsync(id);
-            if (booking == null)
-            {
-                return NotFound();
-            }
-            ViewData["PassengerID"] = new SelectList(_context.Passengers, "PassengerID", "Email", booking.PassengerID);
-            ViewData["TripID"] = new SelectList(_context.Trips, "TripID", "TripID", booking.TripID);
-            return View(booking);
-        }
-
-        // POST: Bookings/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // ▪ Canceling trips for passengers
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("BookingID,TripID,PassengerID,BookingDate,Status")] Booking booking)
+        public async Task<IActionResult> CancelBooking(int bookingId)
         {
-            if (id != booking.BookingID)
-            {
-                return NotFound();
-            }
+            var booking = await _context.Bookings.FindAsync(bookingId);
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(booking);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!BookingExists(booking.BookingID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["PassengerID"] = new SelectList(_context.Passengers, "PassengerID", "Email", booking.PassengerID);
-            ViewData["TripID"] = new SelectList(_context.Trips, "TripID", "TripID", booking.TripID);
-            return View(booking);
-        }
+            // Requirement: Throw custom exception
+            if (booking == null) throw new Exception("BookingNotFoundException");
 
-        // GET: Bookings/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var booking = await _context.Bookings
-                .Include(b => b.Passenger)
-                .Include(b => b.Trip)
-                .FirstOrDefaultAsync(m => m.BookingID == id);
-            if (booking == null)
-            {
-                return NotFound();
-            }
-
-            return View(booking);
-        }
-
-        // POST: Bookings/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var booking = await _context.Bookings.FindAsync(id);
-            if (booking != null)
-            {
-                _context.Bookings.Remove(booking);
-            }
-
+            booking.Status = "Cancelled"; //
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool BookingExists(int id)
+        // ▪ Retrieving bookings made by passengers
+        [HttpGet]
+        public async Task<IActionResult> GetBookingsByPassenger(int passengerId)
         {
-            return _context.Bookings.Any(e => e.BookingID == id);
+            var results = await _context.Bookings
+                .Where(b => b.PassengerID == passengerId)
+                .ToListAsync();
+            return View("Index", results); // Pass results to the Index view
+        }
+
+        // ▪ Retrieving bookings associated with specific trips
+        [HttpGet]
+        public async Task<IActionResult> GetBookingsByTrip(int tripId)
+        {
+            var results = await _context.Bookings
+                .Where(b => b.TripID == tripId)
+                .ToListAsync();
+            return View("Index", results);
         }
     }
 }

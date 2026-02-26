@@ -4,50 +4,90 @@
     ViewData["Title"] = "Index";
 }
 
-<h1>Index</h1>
+<div class="container mt-4">
+    <h2>Booking Management</h2>
+    <hr />
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Trip)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Passenger)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BookingDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Trip.TripID)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Passenger.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.BookingDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.BookingID">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.BookingID">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.BookingID">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">Book a New Trip</div>
+                <div class="card-body">
+                    <form asp-action="BookTrip" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Trip ID</label>
+                            <input name="tripId" type="number" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Passenger ID</label>
+                            <input name="passengerId" type="number" class="form-control" required />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Confirm Booking</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">Search Filters</div>
+                <div class="card-body">
+                    <form asp-action="GetBookingsByPassenger" method="get" class="mb-3">
+                        <div class="input-group">
+                            <input name="passengerId" type="number" class="form-control" placeholder="By Passenger ID" />
+                            <button class="btn btn-outline-primary" type="submit">Search</button>
+                        </div>
+                    </form>
+                    <form asp-action="GetBookingsByTrip" method="get">
+                        <div class="input-group">
+                            <input name="tripId" type="number" class="form-control" placeholder="By Trip ID" />
+                            <button class="btn btn-outline-primary" type="submit">Search</button>
+                        </div>
+                    </form>
+                    <a asp-action="Index" class="btn btn-link w-100 mt-2">View All Bookings</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-hover border">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Trip</th>
+                        <th>Passenger</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.BookingID</td>
+                                <td>@item.TripID</td>
+                                <td>@item.PassengerID</td>
+                                <td>@item.BookingDate.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <span class="badge @(item.Status == "Confirmed" ? "bg-success" : "bg-danger")">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.Status != "Cancelled")
+                                    {
+                                        <form asp-action="CancelBooking" method="post">
+                                            <input type="hidden" name="bookingId" value="@item.BookingID" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TransportManagement.Data;
 using TransportManagement.Models;
@@ -14,144 +9,52 @@ namespace TransportManagement.Controllers
     {
         private readonly TransportDbContext _context;
 
-        public TransportRoutesController(TransportDbContext context)
-        {
-            _context = context;
-        }
+        public TransportRoutesController(TransportDbContext context) => _context = context;
 
-        // GET: TransportRoutes
+        // GET: TransportRoutes (Fixes 404 when clicking "Routes")
         public async Task<IActionResult> Index()
         {
             return View(await _context.Routes.ToListAsync());
         }
 
-        // GET: TransportRoutes/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var transportRoute = await _context.Routes
-                .FirstOrDefaultAsync(m => m.RouteID == id);
-            if (transportRoute == null)
-            {
-                return NotFound();
-            }
-
-            return View(transportRoute);
-        }
-
-        // GET: TransportRoutes/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: TransportRoutes/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("RouteID,StartDestination,EndDestination,Distance")] TransportRoute transportRoute)
+        public async Task<IActionResult> AddRoute([Bind("RouteID,StartDestination,EndDestination,Distance")] TransportRoute transportRoute)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(transportRoute);
+                _context.Routes.Add(transportRoute);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            return View(transportRoute);
+            return View("Index", await _context.Routes.ToListAsync());
         }
 
-        // GET: TransportRoutes/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var transportRoute = await _context.Routes.FindAsync(id);
-            if (transportRoute == null)
-            {
-                return NotFound();
-            }
-            return View(transportRoute);
-        }
-
-        // POST: TransportRoutes/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("RouteID,StartDestination,EndDestination,Distance")] TransportRoute transportRoute)
+        public async Task<IActionResult> UpdateRoute(int id, TransportRoute transportRoute)
         {
-            if (id != transportRoute.RouteID)
-            {
-                return NotFound();
-            }
-
+            if (id != transportRoute.RouteID) return NotFound();
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(transportRoute);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!TransportRouteExists(transportRoute.RouteID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                _context.Update(transportRoute);
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            return View(transportRoute);
+            return View("Index", await _context.Routes.ToListAsync());
         }
 
-        // GET: TransportRoutes/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var transportRoute = await _context.Routes
-                .FirstOrDefaultAsync(m => m.RouteID == id);
-            if (transportRoute == null)
-            {
-                return NotFound();
-            }
-
-            return View(transportRoute);
-        }
-
-        // POST: TransportRoutes/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost, ActionName("DeleteRoute")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var transportRoute = await _context.Routes.FindAsync(id);
-            if (transportRoute != null)
+            var route = await _context.Routes.FindAsync(id);
+            if (route != null)
             {
-                _context.Routes.Remove(transportRoute);
+                _context.Routes.Remove(route);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool TransportRouteExists(int id)
-        {
-            return _context.Routes.Any(e => e.RouteID == id);
         }
     }
 }

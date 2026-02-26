@@ -1,59 +1,80 @@
 ﻿@model IEnumerable<TransportManagement.Models.Passenger>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Passenger Management";
 }
 
-<h1>Index</h1>
+<div class="container mt-4">
+    <h2>Passenger Management</h2>
+    <hr />
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FirstName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Gender)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Age)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PhoneNumber)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.FirstName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Gender)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Age)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PhoneNumber)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.PassengerID">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.PassengerID">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.PassengerID">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">Add New Passenger</div>
+                <div class="card-body">
+                    <form asp-action="AddPassenger" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            @* Updated to match your model property: FirstName *@
+                            <input name="FirstName" type="text" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                            <select name="Gender" class="form-select">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input name="Age" type="number" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input name="Email" type="email" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input name="PhoneNumber" type="text" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Add Passenger</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-hover border">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Gender</th>
+                        <th>Age</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.PassengerID</td>
+                                @* Fixed: Using FirstName as defined in your model *@
+                                <td>@item.FirstName</td>
+                                <td>@item.Gender</td>
+                                <td>@item.Age</td>
+                                <td>@item.Email</td>
+                                <td>@item.PhoneNumber</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

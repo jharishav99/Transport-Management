@@ -1,47 +1,83 @@
 ﻿@model IEnumerable<TransportManagement.Models.TransportRoute>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Route Management";
 }
 
-<h1>Index</h1>
+<div class="container mt-4">
+    <h2>Transport Route Management</h2>
+    <hr />
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.StartDestination)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.EndDestination)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Distance)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.StartDestination)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.EndDestination)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Distance)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.RouteID">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.RouteID">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.RouteID">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    Add New Route
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddRoute" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label">Start Destination</label>
+                            <input name="StartDestination" type="text" class="form-control" required placeholder="City A" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">End Destination</label>
+                            <input name="EndDestination" type="text" class="form-control" required placeholder="City B" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Distance (km)</label>
+                            <input name="Distance" type="number" step="0.1" class="form-control" required placeholder="150.5" />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Create Route</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="alert alert-info shadow-sm">
+                <strong>Note:</strong> Routes created here can be used when scheduling new Trips.
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-hover border shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Distance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.RouteID</td>
+                                <td>@item.StartDestination</td>
+                                <td>@item.EndDestination</td>
+                                <td>@item.Distance km</td>
+                                <td>
+                                    <form asp-action="DeleteRoute" method="post" onsubmit="return confirm('Delete this route?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.RouteID" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No routes available. Add one to get started.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
