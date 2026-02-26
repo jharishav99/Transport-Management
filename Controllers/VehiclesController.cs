@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TransportManagement.Data;
 using TransportManagement.Models;
+using TransportManagement.Exceptions;
 
 namespace TransportManagement.Controllers
 {
@@ -11,54 +12,93 @@ namespace TransportManagement.Controllers
 
         public VehiclesController(TransportDbContext context) => _context = context;
 
-        // FIX: Added Index method so clicking "Vehicles" in your navbar works!
         public async Task<IActionResult> Index()
         {
             var vehicles = await _context.Vehicles.ToListAsync();
-            return View(vehicles); // This looks for Views/Vehicles/Index.cshtml
+            return View(vehicles);
         }
 
-        // ▪ Adding vehicles
+        // UPDATED: Now handles the exception locally to show your custom error page
+        public async Task<IActionResult> Details(int id)
+        {
+            try
+            {
+                var vehicle = await _context.Vehicles
+                    .FirstOrDefaultAsync(v => v.VehicleID == id);
+
+                if (vehicle == null)
+                {
+                    // This moves execution to the catch block
+                    throw new VehicleNotFoundException($"Vehicle ID {id} does not exist.");
+                }
+
+                return View(vehicle);
+            }
+            catch (VehicleNotFoundException ex)
+            {
+                // Passing the message to ViewData so Error.cshtml can display it
+                ViewData["ErrorMessage"] = ex.Message;
+                return View("Error"); 
+            }
+        }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddVehicle(Vehicle vehicle)
         {
             if (ModelState.IsValid)
             {
                 _context.Vehicles.Add(vehicle);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index)); // Returns to the list page
+                return RedirectToAction(nameof(Index));
             }
             return View("Index", await _context.Vehicles.ToListAsync());
         }
 
-        // ▪ Updating vehicles
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateVehicle(Vehicle vehicle)
         {
-            if (!_context.Vehicles.Any(v => v.VehicleID == vehicle.VehicleID))
+            try 
             {
-                // This will be replaced by your custom VehicleNotFoundException later
-                throw new Exception("VehicleNotFoundException");
-            }
+                var exists = await _context.Vehicles.AnyAsync(v => v.VehicleID == vehicle.VehicleID);
+                if (!exists)
+                {
+                    throw new VehicleNotFoundException($"Cannot update: Vehicle with ID {vehicle.VehicleID} not found.");
+                }
 
-            _context.Update(vehicle);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                _context.Update(vehicle);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (VehicleNotFoundException ex)
+            {
+                ViewData["ErrorMessage"] = ex.Message;
+                return View("Error");
+            }
         }
 
-        // ▪ Deleting vehicles
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteVehicle(int vehicleId)
         {
-            var vehicle = await _context.Vehicles.FindAsync(vehicleId);
-            if (vehicle == null)
+            try
             {
-                throw new Exception("VehicleNotFoundException");
-            }
+                var vehicle = await _context.Vehicles.FindAsync(vehicleId);
+                if (vehicle == null)
+                {
+                    throw new VehicleNotFoundException($"Cannot delete: Vehicle with ID {vehicleId} not found.");
+                }
 
-            _context.Vehicles.Remove(vehicle);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                _context.Vehicles.Remove(vehicle);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (VehicleNotFoundException ex)
+            {
+                ViewData["ErrorMessage"] = ex.Message;
+                return View("Error");
+            }
         }
     }
 }
