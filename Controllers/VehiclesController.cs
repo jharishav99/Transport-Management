@@ -18,28 +18,18 @@ namespace TransportManagement.Controllers
             return View(vehicles);
         }
 
-        // UPDATED: Now handles the exception locally to show your custom error page
+        // Logic updated: Throw exception directly so Unit Tests can catch it.
         public async Task<IActionResult> Details(int id)
         {
-            try
-            {
-                var vehicle = await _context.Vehicles
-                    .FirstOrDefaultAsync(v => v.VehicleID == id);
+            var vehicle = await _context.Vehicles
+                .FirstOrDefaultAsync(v => v.VehicleID == id);
 
-                if (vehicle == null)
-                {
-                    // This moves execution to the catch block
-                    throw new VehicleNotFoundException($"Vehicle ID {id} does not exist.");
-                }
-
-                return View(vehicle);
-            }
-            catch (VehicleNotFoundException ex)
+            if (vehicle == null)
             {
-                // Passing the message to ViewData so Error.cshtml can display it
-                ViewData["ErrorMessage"] = ex.Message;
-                return View("Error"); 
+                throw new VehicleNotFoundException($"Vehicle ID {id} does not exist.");
             }
+
+            return View(vehicle);
         }
 
         [HttpPost]
@@ -59,46 +49,30 @@ namespace TransportManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateVehicle(Vehicle vehicle)
         {
-            try 
+            var exists = await _context.Vehicles.AnyAsync(v => v.VehicleID == vehicle.VehicleID);
+            if (!exists)
             {
-                var exists = await _context.Vehicles.AnyAsync(v => v.VehicleID == vehicle.VehicleID);
-                if (!exists)
-                {
-                    throw new VehicleNotFoundException($"Cannot update: Vehicle with ID {vehicle.VehicleID} not found.");
-                }
+                throw new VehicleNotFoundException($"Cannot update: Vehicle with ID {vehicle.VehicleID} not found.");
+            }
 
-                _context.Update(vehicle);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            catch (VehicleNotFoundException ex)
-            {
-                ViewData["ErrorMessage"] = ex.Message;
-                return View("Error");
-            }
+            _context.Update(vehicle);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteVehicle(int vehicleId)
         {
-            try
+            var vehicle = await _context.Vehicles.FindAsync(vehicleId);
+            if (vehicle == null)
             {
-                var vehicle = await _context.Vehicles.FindAsync(vehicleId);
-                if (vehicle == null)
-                {
-                    throw new VehicleNotFoundException($"Cannot delete: Vehicle with ID {vehicleId} not found.");
-                }
+                throw new VehicleNotFoundException($"Cannot delete: Vehicle with ID {vehicleId} not found.");
+            }
 
-                _context.Vehicles.Remove(vehicle);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            catch (VehicleNotFoundException ex)
-            {
-                ViewData["ErrorMessage"] = ex.Message;
-                return View("Error");
-            }
+            _context.Vehicles.Remove(vehicle);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
     }
 }
