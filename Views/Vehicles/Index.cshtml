@@ -1,96 +1,117 @@
 ﻿@model IEnumerable<TransportManagement.Models.Vehicle>
 
 @{
-    ViewData["Title"] = "Vehicle Management";
+    ViewData["Title"] = "Vehicle Fleet Management";
 }
 
 <div class="container mt-4">
-    <h2>Vehicle Fleet Management</h2>
-    <hr />
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Vehicle Fleet Management</h2>
+            <p class="text-muted">Register and manage your transport assets</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary shadow-sm">+ Register New Asset</a>
+    </div>
 
     <div class="row">
-        <div class="col-md-4">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">
-                    Register New Vehicle
-                </div>
-                <div class="card-body">
-                    <form asp-action="AddVehicle" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">Model Name</label>
-                            <input name="Model" type="text" class="form-control" required placeholder="e.g. Toyota Coaster" />
+        <div class="col-lg-4">
+            <div class="main-card shadow-sm mb-4">
+                <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-truck me-2"></i>Register New Vehicle</h5>
+                <form asp-action="AddVehicle" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Model Name</label>
+                        <input name="Model" type="text" class="form-control" required placeholder="e.g. Toyota Coaster" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Vehicle Type</label>
+                        <select name="Type" class="form-select" required>
+                            <option value="">Select Type...</option>
+                            <option value="Bus">Bus</option>
+                            <option value="Van">Van</option>
+                            <option value="Minibus">Minibus</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Capacity</label>
+                            <input name="Capacity" type="number" class="form-control" required placeholder="Seats" />
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Type</label>
-                            <select name="Type" class="form-select" required>
-                                <option value="">Select Type</option>
-                                <option value="Bus">Bus</option>
-                                <option value="Van">Van</option>
-                                <option value="Minibus">Minibus</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Capacity</label>
-                            <input name="Capacity" type="number" class="form-control" required placeholder="e.g. 22" />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Status</label>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Initial Status</label>
                             <select name="Status" class="form-select">
                                 <option value="Available">Available</option>
                                 <option value="Maintenance">Maintenance</option>
                                 <option value="On Trip">On Trip</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-success w-100">Add Vehicle</button>
-                    </form>
-                </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 py-2 shadow-sm mt-2">Add Vehicle to Fleet</button>
+                </form>
+            </div>
+            
+            <div class="alert alert-info border-0 shadow-sm small">
+                <i class="bi bi-info-circle me-2"></i> <strong>Pro-Tip:</strong> Maintenance status prevents vehicles from being assigned to new trips.
             </div>
         </div>
 
-        <div class="col-md-8">
-            <table class="table table-hover border shadow-sm">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>Model</th>
-                        <th>Type</th>
-                        <th>Capacity</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null && Model.Any())
-                    {
-                        foreach (var item in Model)
+        <div class="col-lg-8">
+            <div class="main-card shadow-sm">
+                <table class="table align-middle">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>ID</th>
+                            <th>Vehicle Info</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-muted small">#@item.VehicleID</td>
+                                    <td>
+                                        <div class="fw-bold">@item.Model</div>
+                                    </td>
+                                    <td>
+                                        <span class="text-secondary">@item.Type</span>
+                                    </td>
+                                    <td>
+                                        <div class="badge bg-light text-dark border">@item.Capacity Seats</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill @(item.Status == "Available" ? "bg-success-soft text-success" : (item.Status == "Maintenance" ? "bg-danger-soft text-danger" : "bg-primary-soft text-primary"))">
+                                            @item.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group">
+                                            <a asp-action="Edit" asp-route-id="@item.VehicleID" class="btn btn-sm btn-light border">Edit</a>
+                                            <form asp-action="DeleteVehicle" method="post" class="d-inline" onsubmit="return confirm('Remove this vehicle from the fleet?');">
+                                                <input type="hidden" name="vehicleId" value="@item.VehicleID" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger ms-1">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
                         {
                             <tr>
-                                <td>@item.VehicleID</td>
-                                <td>@item.Model</td>
-                                <td>@item.Type</td>
-                                <td>@item.Capacity</td>
-                                <td>
-                                    <span class="badge @(item.Status == "Available" ? "bg-success" : "bg-warning text-dark")">
-                                        @item.Status
-                                    </span>
-                                </td>
-                                <td>
-                                    <form asp-action="DeleteVehicle" method="post" onsubmit="return confirm('Remove this vehicle from the fleet?');">
-                                        <input type="hidden" name="vehicleId" value="@item.VehicleID" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                                    </form>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-truck-flatbed fs-1 d-block mb-3"></i>
+                                    No vehicles registered yet. Use the form to start your fleet.
                                 </td>
                             </tr>
                         }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="6" class="text-center text-muted">No vehicles registered yet.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

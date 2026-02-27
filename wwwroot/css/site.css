@@ -20,3 +20,78 @@ html {
 body {
   margin-bottom: 60px;
 }
+:root {
+    --primary: #2563eb;
+    --secondary: #64748b;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --background: #f8fafc;
+    --card-bg: #ffffff;
+}
+
+body {
+    background-color: var(--background);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+}
+
+/* Modern Navbar */
+.navbar {
+    background: var(--card-bg) !important;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+    padding: 1rem 0;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--primary) !important;
+    letter-spacing: -0.5px;
+}
+
+/* Cards for Content */
+.main-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+/* Modern Tables */
+.table {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+    .table thead th {
+        border: none;
+        color: var(--secondary);
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+    }
+
+    .table tbody tr {
+        background-color: var(--card-bg);
+        transition: transform 0.2s;
+    }
+
+        .table tbody tr:hover {
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgb(0 0 0 / 0.05);
+        }
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    border-radius: 8px;
+}

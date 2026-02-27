@@ -1,105 +1,125 @@
 ﻿@model IEnumerable<TransportManagement.Models.Trip>
 
 @{
-    ViewData["Title"] = "Trip Management";
+    ViewData["Title"] = "Trip Management Dashboard";
 }
 
 <div class="container mt-4">
-    <h2>Trip Management & Scheduling</h2>
-    <hr />
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Transport Dashboard</h2>
+        <span class="text-muted">Manage scheduling, drivers, and trip statuses</span>
+    </div>
 
     <div class="row">
-        <div class="col-md-4">
-            <div class="card shadow-sm mb-4 border-primary">
-                <div class="card-header bg-primary text-white">
-                    Schedule New Trip
-                </div>
-                <div class="card-body">
-                    <form asp-action="ScheduleTrip" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">Vehicle ID</label>
-                            <input name="vehicleId" type="number" class="form-control" required />
+        <div class="col-lg-4">
+            <div class="main-card mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-calendar-plus me-2"></i>Schedule New Trip</h5>
+                <form asp-action="ScheduleTrip" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase fw-bold text-muted">Vehicle</label>
+                        <select name="vehicleId" class="form-select" asp-items="ViewBag.VehicleID" required>
+                            <option value="">Select Vehicle...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-uppercase fw-bold text-muted">Route</label>
+                        <select name="routeId" class="form-select" asp-items="ViewBag.RouteID" required>
+                            <option value="">Select Destination...</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Departure</label>
+                            <input name="departureDate" type="datetime-local" class="form-control" required />
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Route ID</label>
-                            <input name="routeId" type="number" class="form-control" required />
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Arrival</label>
+                            <input name="arrivalDate" type="datetime-local" class="form-control" required />
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Departure Date/Time</label>
-                            <input name="departure" type="datetime-local" class="form-control" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Arrival Date/Time</label>
-                            <input name="arrival" type="datetime-local" class="form-control" required />
-                        </div>
-                        <button type="submit" class="btn btn-success w-100">Schedule Trip</button>
-                    </form>
-                </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm">Schedule Trip</button>
+                </form>
             </div>
 
-            <div class="card shadow-sm">
-                <div class="card-header bg-dark text-white">Quick Driver Assign</div>
-                <div class="card-body">
-                    <form asp-action="AllocateDriver" method="post">
-                        <div class="mb-2">
-                            <input name="tripId" type="number" class="form-control mb-2" placeholder="Trip ID" required />
-                            <input name="driverId" type="number" class="form-control mb-2" placeholder="Driver ID" required />
-                        </div>
-                        <button type="submit" class="btn btn-outline-dark btn-sm w-100">Allocate</button>
-                    </form>
-                    <hr />
-                    <a asp-action="GetAvailableDrivers" class="btn btn-link btn-sm w-100">Check Available Drivers</a>
+            <div class="main-card">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-badge me-2"></i>Driver Allocation</h5>
+                <form asp-action="AllocateDriver" method="post">
+                    <div class="mb-2">
+                        <input name="tripId" type="number" class="form-control mb-2" placeholder="Trip ID" required />
+                        <input name="driverId" type="number" class="form-control mb-2" placeholder="Driver ID" required />
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm w-100 mb-2">Allocate Driver</button>
+                </form>
+                <div class="text-center">
+                    <a asp-action="GetAvailableDrivers" class="btn btn-link btn-sm text-decoration-none text-muted">
+                        <i class="bi bi-search me-1"></i>View Available Drivers
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <table class="table table-hover border shadow-sm">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>Vehicle</th>
-                        <th>Route</th>
-                        <th>Departure</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null && Model.Any())
-                    {
-                        foreach (var item in Model)
+        <div class="col-lg-8">
+            <div class="main-card shadow-sm">
+                <table class="table align-middle">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>Route</th>
+                            <th>Vehicle</th>
+                            <th>Departure</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
                         {
-                            <tr class="@(item.Status == "Cancelled" ? "table-secondary text-muted" : "")">
-                                <td>@item.TripID</td>
-                                <td>@item.VehicleID</td>
-                                <td>@item.RouteID</td>
-                                <td>@item.DepartureDate.ToString("g")</td>
-                                <td>
-                                    <span class="badge @(item.Status == "Scheduled" ? "bg-primary" : "bg-danger")">
-                                        @item.Status
-                                    </span>
-                                </td>
-                                <td>
-                                    @if (item.Status == "Scheduled")
-                                    {
-                                        <form asp-action="CancelTrip" method="post" onsubmit="return confirm('Cancel this trip?');">
-                                            <input type="hidden" name="tripId" value="@item.TripID" />
-                                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
-                                        </form>
-                                    }
+                            foreach (var item in Model)
+                            {
+                                <tr class="@(item.Status == "Cancelled" ? "opacity-50" : "")">
+                                    <td>
+                                        <div class="fw-bold text-primary">@item.Route?.EndDestination</div>
+                                        <div class="small text-muted">ID: #@item.TripID</div>
+                                    </td>
+                                    <td>
+                                        <span class="text-dark">@item.Vehicle?.Model</span>
+                                    </td>
+                                    <td>
+                                        <div class="small">@item.DepartureDate.ToString("MMM dd")</div>
+                                        <div class="fw-bold">@item.DepartureDate.ToString("HH:mm")</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill @(item.Status == "Scheduled" ? "bg-success-soft text-success" : "bg-danger-soft text-danger")">
+                                            @item.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group">
+                                            <a asp-action="Edit" asp-route-id="@item.TripID" class="btn btn-sm btn-light border">Edit</a>
+                                            
+                                            @if (item.Status != "Cancelled")
+                                            {
+                                                <form asp-action="CancelTrip" method="post" class="d-inline" onsubmit="return confirm('Confirm cancellation?');">
+                                                    <input type="hidden" name="tripId" value="@item.TripID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger ms-1">Cancel</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                    No trips currently scheduled.
                                 </td>
                             </tr>
                         }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="6" class="text-center text-muted">No trips scheduled. Use the form to add one.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

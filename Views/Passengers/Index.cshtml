@@ -5,76 +5,128 @@
 }
 
 <div class="container mt-4">
-    <h2>Passenger Management</h2>
-    <hr />
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Passenger Directory</h2>
+            <p class="text-muted">Manage demographics, contact records, and booking history.</p>
+        </div>
+        <div class="badge bg-primary-soft text-primary p-2 px-3 shadow-sm">
+            <i class="bi bi-people-fill me-1"></i> Total: @(Model?.Count() ?? 0)
+        </div>
+    </div>
 
     <div class="row">
-        <div class="col-md-4">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">Add New Passenger</div>
-                <div class="card-body">
-                    <form asp-action="AddPassenger" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">First Name</label>
-                            @* Updated to match your model property: FirstName *@
-                            <input name="FirstName" type="text" class="form-control" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Gender</label>
+        <div class="col-lg-4">
+            <div class="main-card shadow-sm mb-4 border-0">
+                <h5 class="fw-bold mb-3 text-primary">
+                    <i class="bi bi-person-plus-fill me-2"></i>Add New Passenger
+                </h5>
+                <form asp-action="AddPassenger" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">First Name</label>
+                        <input name="FirstName" type="text" class="form-control" placeholder="Enter first name" required />
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Gender</label>
                             <select name="Gender" class="form-select">
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
                                 <option value="Other">Other</option>
                             </select>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Age</label>
-                            <input name="Age" type="number" class="form-control" required />
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-uppercase text-muted">Age</label>
+                            <input name="Age" type="number" class="form-control" placeholder="Years" required />
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input name="Email" type="email" class="form-control" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Phone</label>
-                            <input name="PhoneNumber" type="text" class="form-control" />
-                        </div>
-                        <button type="submit" class="btn btn-success w-100">Add Passenger</button>
-                    </form>
-                </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Email</label>
+                        <input name="Email" type="email" class="form-control" placeholder="email@example.com" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Phone Number</label>
+                        <input name="PhoneNumber" type="text" class="form-control" placeholder="e.g. +123456789" />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-2 shadow-sm">
+                        <i class="bi bi-check-circle me-1"></i> Save Passenger
+                    </button>
+                </form>
+            </div>
+
+            <div class="main-card shadow-sm border-0 bg-light">
+                <h6 class="fw-bold text-secondary mb-3">Retrieve Bookings</h6>
+                <form asp-action="GetBookingsByPassenger" method="get">
+                    <div class="input-group">
+                        <input name="passengerId" type="number" class="form-control" placeholder="Enter Passenger ID" required />
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+                <small class="text-muted d-block mt-2">Throws exception if no bookings exist.</small>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <table class="table table-hover border">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>First Name</th>
-                        <th>Gender</th>
-                        <th>Age</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null)
-                    {
-                        foreach (var item in Model)
+        <div class="col-lg-8">
+            <div class="main-card shadow-sm border-0">
+                <table class="table align-middle">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>ID</th>
+                            <th>Passenger</th>
+                            <th>Demographics</th>
+                            <th>Contact</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-muted small">#@item.PassengerID</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">@item.FirstName</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@item.Gender</span>
+                                        <span class="ms-1 small text-muted">@item.Age yrs</span>
+                                    </td>
+                                    <td>
+                                        <div class="small"><i class="bi bi-envelope text-muted me-1"></i>@item.Email</div>
+                                        <div class="small"><i class="bi bi-phone text-muted me-1"></i>@item.PhoneNumber</div>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group">
+                                            <form asp-action="DeletePassenger" method="post" onsubmit="return confirm('Confirm Delete?');">
+                                                <input type="hidden" name="passengerId" value="@item.PassengerID" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
                         {
                             <tr>
-                                <td>@item.PassengerID</td>
-                                @* Fixed: Using FirstName as defined in your model *@
-                                <td>@item.FirstName</td>
-                                <td>@item.Gender</td>
-                                <td>@item.Age</td>
-                                <td>@item.Email</td>
-                                <td>@item.PhoneNumber</td>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-person-slash fs-1 d-block mb-2"></i>
+                                    No passenger records available.
+                                </td>
                             </tr>
                         }
-                    }
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
