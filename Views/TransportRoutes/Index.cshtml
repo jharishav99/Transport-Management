@@ -46,69 +46,61 @@
                     </button>
                 </form>
             </div>
-
-            <div class="alert alert-info border-0 shadow-sm small">
-                <i class="bi bi-info-circle-fill me-2"></i>
-                <strong>Note:</strong> These routes will be available for selection when scheduling new vehicle trips.
-            </div>
         </div>
 
         <div class="col-lg-8">
             <div class="main-card shadow-sm border-0">
-                <table class="table align-middle">
-                    <thead>
-                        <tr class="text-secondary small text-uppercase">
-                            <th>ID</th>
-                            <th>Origin / Start</th>
-                            <th>Destination / End</th>
-                            <th>Distance</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            foreach (var item in Model)
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase">
+                                <th class="ps-3">ID</th>
+                                <th>Origin / Start</th>
+                                <th>Destination / End</th>
+                                <th>Distance</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
                             {
-                                <tr>
-                                    <td class="text-muted small">#@item.RouteID</td>
-                                    <td>
-                                        <div class="fw-bold text-dark">@item.StartDestination</div>
-                                    </td>
-                                    <td>
-                                        <div class="fw-bold text-primary">@item.EndDestination</div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border">@item.Distance km</span>
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="btn-group shadow-sm">
-                                            <a asp-action="Edit" asp-route-id="@item.RouteID" class="btn btn-sm btn-white border" title="Edit">
-                                                <i class="bi bi-pencil"></i>
-                                            </a>
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-3 text-muted small">#@item.RouteID</td>
+                                        <td>
+                                            <div class="fw-bold text-dark">@item.StartDestination</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-primary">@item.EndDestination</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@item.Distance km</span>
+                                        </td>
+                                        <td class="text-end pe-3">
                                             <form asp-action="DeleteRoute" method="post" class="d-inline" onsubmit="return confirm('Delete this route? This may affect scheduled trips.');">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.RouteID" />
-                                                <button type="submit" class="btn btn-sm btn-outline-danger border-start-0 rounded-end">
-                                                    <i class="bi bi-trash"></i>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash me-1"></i> Delete
                                                 </button>
                                             </form>
-                                        </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-map fs-1 d-block mb-3"></i>
+                                        The route network is empty.
                                     </td>
                                 </tr>
                             }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="bi bi-map fs-1 d-block mb-3"></i>
-                                    The route network is empty. Create your first connection.
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

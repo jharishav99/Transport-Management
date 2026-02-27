@@ -87,7 +87,8 @@ async Task SeedAdminUser(IServiceProvider serviceProvider)
         "rishi@gmail.com",
         "uttu@gmail.com",
         "uttuagain@gmail.com",
-        "kumarisweety2277@gmail.com"
+        "kumarisweety2277@gmail.com",
+        "admin@gmail.com"
     };
 
     foreach (var email in adminEmails)

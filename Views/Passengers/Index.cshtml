@@ -8,7 +8,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold">Passenger Directory</h2>
-            <p class="text-muted">Manage demographics, contact records, and booking history.</p>
+            <p class="text-muted">Manage demographics and contact records.</p>
         </div>
         <div class="badge bg-primary-soft text-primary p-2 px-3 shadow-sm">
             <i class="bi bi-people-fill me-1"></i> Total: @(Model?.Count() ?? 0)
@@ -57,75 +57,62 @@
                     </button>
                 </form>
             </div>
-
-            <div class="main-card shadow-sm border-0 bg-light">
-                <h6 class="fw-bold text-secondary mb-3">Retrieve Bookings</h6>
-                <form asp-action="GetBookingsByPassenger" method="get">
-                    <div class="input-group">
-                        <input name="passengerId" type="number" class="form-control" placeholder="Enter Passenger ID" required />
-                        <button class="btn btn-primary" type="submit">
-                            <i class="bi bi-search"></i>
-                        </button>
-                    </div>
-                </form>
-                <small class="text-muted d-block mt-2">Throws exception if no bookings exist.</small>
-            </div>
         </div>
 
         <div class="col-lg-8">
             <div class="main-card shadow-sm border-0">
-                <table class="table align-middle">
-                    <thead>
-                        <tr class="text-secondary small text-uppercase">
-                            <th>ID</th>
-                            <th>Passenger</th>
-                            <th>Demographics</th>
-                            <th>Contact</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model != null && Model.Any())
-                        {
-                            foreach (var item in Model)
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase">
+                                <th class="ps-3">ID</th>
+                                <th>Passenger</th>
+                                <th>Demographics</th>
+                                <th>Contact</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
                             {
-                                <tr>
-                                    <td class="text-muted small">#@item.PassengerID</td>
-                                    <td>
-                                        <div class="fw-bold text-dark">@item.FirstName</div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border">@item.Gender</span>
-                                        <span class="ms-1 small text-muted">@item.Age yrs</span>
-                                    </td>
-                                    <td>
-                                        <div class="small"><i class="bi bi-envelope text-muted me-1"></i>@item.Email</div>
-                                        <div class="small"><i class="bi bi-phone text-muted me-1"></i>@item.PhoneNumber</div>
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="btn-group">
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-3 text-muted small">#@item.PassengerID</td>
+                                        <td>
+                                            <div class="fw-bold text-dark">@item.FirstName</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@item.Gender</span>
+                                            <span class="ms-1 small text-muted">@item.Age yrs</span>
+                                        </td>
+                                        <td>
+                                            <div class="small"><i class="bi bi-envelope text-muted me-1"></i>@item.Email</div>
+                                            <div class="small"><i class="bi bi-phone text-muted me-1"></i>@item.PhoneNumber</div>
+                                        </td>
+                                        <td class="text-end pe-3">
                                             <form asp-action="DeletePassenger" method="post" onsubmit="return confirm('Confirm Delete?');">
                                                 <input type="hidden" name="passengerId" value="@item.PassengerID" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-trash"></i>
+                                                    <i class="bi bi-trash"></i> Delete
                                                 </button>
                                             </form>
-                                        </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-person-slash fs-1 d-block mb-2"></i>
+                                        No passenger records available.
                                     </td>
                                 </tr>
                             }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="bi bi-person-slash fs-1 d-block mb-2"></i>
-                                    No passenger records available.
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

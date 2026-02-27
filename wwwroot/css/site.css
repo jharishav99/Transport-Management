@@ -1,39 +1,71 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
+/* ==========================================================================
+   1. Root Variables & Configuration
+   ========================================================================== */
 :root {
+    /* Brand Colors */
     --primary: #2563eb;
     --secondary: #64748b;
     --success: #22c55e;
     --danger: #ef4444;
+    --info: #0ea5e9;
+    /* Soft Backgrounds for Icons/Badges */
+    --primary-soft: #eef2ff;
+    --success-soft: #ecfdf5;
+    --warning-soft: #fffbeb;
+    --info-soft: #f0f9ff;
+    /* Layout Colors */
     --background: #f8fafc;
     --card-bg: #ffffff;
+}
+
+/* ==========================================================================
+   2. Base Styles
+   ========================================================================== */
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
     background-color: var(--background);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: #1e293b;
+    margin-bottom: 60px; /* Space for footer */
 }
+
+/* ==========================================================================
+   3. Utility Classes (Backgrounds & Animations)
+   ========================================================================== */
+.bg-primary-soft {
+    background-color: var(--primary-soft);
+}
+
+.bg-success-soft {
+    background-color: var(--success-soft);
+}
+
+.bg-warning-soft {
+    background-color: var(--warning-soft);
+}
+
+.bg-info-soft {
+    background-color: var(--info-soft);
+}
+
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* ==========================================================================
+   4. UI Components (Cards, Buttons, Navbar)
+   ========================================================================== */
 
 /* Modern Navbar */
 .navbar {
@@ -48,7 +80,7 @@ body {
     letter-spacing: -0.5px;
 }
 
-/* Cards for Content */
+/* Dashboard Cards */
 .main-card {
     background: var(--card-bg);
     border-radius: 12px;
@@ -58,7 +90,74 @@ body {
     margin-top: 2rem;
 }
 
-/* Modern Tables */
+/* Buttons & Inputs Focus */
+.btn-primary {
+    background-color: var(--primary);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    border-radius: 8px;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
+.form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+/* ==========================================================================
+   5. Icon Shapes & Hover Effects
+   ========================================================================== */
+.icon-box {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.25rem;
+}
+
+.icon-circle {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.75rem;
+}
+
+.icon-circle-lg {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    font-size: 1.5rem;
+}
+
+/* Hover Interactions */
+.border-hover-primary:hover {
+    border-color: #0d6efd !important;
+    background-color: #fcfdff;
+    transform: translateY(-8px);
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.08) !important;
+}
+
+.hover-lift:hover {
+    transform: translateY(-3px);
+    transition: transform 0.2s ease;
+}
+
+/* ==========================================================================
+   6. Modern Tables
+   ========================================================================== */
 .table {
     border-collapse: separate;
     border-spacing: 0 8px;
@@ -81,17 +180,3 @@ body {
             transform: scale(1.01);
             box-shadow: 0 4px 12px rgb(0 0 0 / 0.05);
         }
-
-/* Buttons */
-.btn-primary {
-    background-color: var(--primary);
-    border: none;
-    border-radius: 8px;
-    padding: 0.6rem 1.2rem;
-    font-weight: 500;
-}
-
-.btn-danger {
-    background-color: var(--danger);
-    border-radius: 8px;
-}
