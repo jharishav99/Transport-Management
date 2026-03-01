@@ -1,182 +1,106 @@
-/* ==========================================================================
-   1. Root Variables & Configuration
-   ========================================================================== */
+/* ==========================================================
+   Everest 8848 Travels - Ultimate Glass Theme (v3.0)
+   ========================================================== */
+
 :root {
-    /* Brand Colors */
-    --primary: #2563eb;
-    --secondary: #64748b;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --info: #0ea5e9;
-    /* Soft Backgrounds for Icons/Badges */
-    --primary-soft: #eef2ff;
-    --success-soft: #ecfdf5;
-    --warning-soft: #fffbeb;
-    --info-soft: #f0f9ff;
-    /* Layout Colors */
-    --background: #f8fafc;
-    --card-bg: #ffffff;
+    --everest-blue: #1a3a5f;
+    --everest-gold: #f4a261;
+    --glass-bg: rgba(15, 23, 42, 0.7); /* Deep glass effect */
+    --text-main: #ffffff;
 }
 
-/* ==========================================================================
-   2. Base Styles
-   ========================================================================== */
-html {
-    font-size: 14px;
-    position: relative;
-    min-height: 100%;
-}
-
-@media (min-width: 768px) {
-    html {
-        font-size: 16px;
-    }
-}
-
+/* ===== BODY & BACKGROUND ===== */
 body {
-    background-color: var(--background);
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: #1e293b;
-    margin-bottom: 60px; /* Space for footer */
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-main);
+    background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('/images/photo.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
 }
 
-/* ==========================================================================
-   3. Utility Classes (Backgrounds & Animations)
-   ========================================================================== */
-.bg-primary-soft {
-    background-color: var(--primary-soft);
+/* ===== THE GLASS EFFECT (Apply to Cards and Boxes) ===== */
+.main-glass,
+.card,
+.card-body,
+.list-group-item,
+section.booking-form, /* Custom targets for your specific pages */
+.trip-container {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45) !important;
+    color: #ffffff !important;
 }
 
-.bg-success-soft {
-    background-color: var(--success-soft);
+/* ===== STRIP BOOTSTRAP DEFAULTS ===== */
+/* This forces transparency on any div that might be blocking the view */
+.bg-white, .bg-light, .bg-dark, .shadow-sm {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
 }
 
-.bg-warning-soft {
-    background-color: var(--warning-soft);
+/* ===== FORMS & LABELS ===== */
+label, .form-label, .text-muted, h1, h2, h3, h4 {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-shadow: 0px 2px 4px rgba(0,0,0,0.5);
 }
 
-.bg-info-soft {
-    background-color: var(--info-soft);
-}
-
-.transition-all {
-    transition: all 0.3s ease;
-}
-
-/* ==========================================================================
-   4. UI Components (Cards, Buttons, Navbar)
-   ========================================================================== */
-
-/* Modern Navbar */
-.navbar {
-    background: var(--card-bg) !important;
-    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-    padding: 1rem 0;
-}
-
-.navbar-brand {
-    font-weight: 700;
-    color: var(--primary) !important;
-    letter-spacing: -0.5px;
-}
-
-/* Dashboard Cards */
-.main-card {
-    background: var(--card-bg);
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-    padding: 2rem;
-    margin-top: 2rem;
-}
-
-/* Buttons & Inputs Focus */
-.btn-primary {
-    background-color: var(--primary);
-    border: none;
-    border-radius: 8px;
-    padding: 0.6rem 1.2rem;
+.form-control {
+    background: rgba(255,255,255,0.95) !important;
+    color: #0f172a !important;
+    border: none !important;
     font-weight: 500;
 }
 
-.btn-danger {
-    background-color: var(--danger);
-    border-radius: 8px;
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
-.form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-/* ==========================================================================
-   5. Icon Shapes & Hover Effects
-   ========================================================================== */
-.icon-box {
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    font-size: 1.25rem;
-}
-
-.icon-circle {
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    font-size: 1.75rem;
-}
-
-.icon-circle-lg {
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 15px;
-    font-size: 1.5rem;
-}
-
-/* Hover Interactions */
-.border-hover-primary:hover {
-    border-color: #0d6efd !important;
-    background-color: #fcfdff;
-    transform: translateY(-8px);
-    box-shadow: 0 1rem 3rem rgba(0,0,0,.08) !important;
-}
-
-.hover-lift:hover {
-    transform: translateY(-3px);
-    transition: transform 0.2s ease;
-}
-
-/* ==========================================================================
-   6. Modern Tables
-   ========================================================================== */
+/* ===== TABLES (Ensures crisp white text) ===== */
 .table {
+    background: transparent !important;
+    color: #ffffff !important;
     border-collapse: separate;
-    border-spacing: 0 8px;
+    border-spacing: 0 10px; /* Gives that "floating row" look */
 }
 
     .table thead th {
-        border: none;
-        color: var(--secondary);
+        background: var(--everest-blue) !important;
+        color: #ffffff !important;
+        border: none !important;
         text-transform: uppercase;
-        font-size: 0.75rem;
-        letter-spacing: 0.05em;
+        font-size: 0.8rem;
+        padding: 15px;
     }
 
-    .table tbody tr {
-        background-color: var(--card-bg);
-        transition: transform 0.2s;
+    .table td {
+        background: rgba(255,255,255,0.05) !important;
+        color: #ffffff !important;
+        border: none !important;
+        vertical-align: middle;
+        padding: 15px;
     }
 
-        .table tbody tr:hover {
-            transform: scale(1.01);
-            box-shadow: 0 4px 12px rgb(0 0 0 / 0.05);
-        }
+    .table tr:hover td {
+        background: rgba(255,255,255,0.15) !important;
+    }
+
+/* ===== STATUS & BUTTONS ===== */
+.text-success {
+    color: #4ade80 !important;
+    font-weight: bold;
+}
+
+.text-danger {
+    color: #f87171 !important;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background: var(--everest-blue) !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+}
+
+    .btn-primary:hover {
+        background: var(--everest-gold) !important;
+    }

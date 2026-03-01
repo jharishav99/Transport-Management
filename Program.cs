@@ -83,6 +83,7 @@ async Task SeedAdminUser(IServiceProvider serviceProvider)
 
     // 2. List of emails you want to promote to Admin
     string[] adminEmails = {
+        "jr99@gmail.com",
         "bhandari.krish.kb@gmail.com",
         "rishi@gmail.com",
         "kumarisweety2277@gmail.com",
