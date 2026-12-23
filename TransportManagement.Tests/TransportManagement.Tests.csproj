@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Transport-Management\TransportManagement.csproj" />
+    <ProjectReference Include="..\TransportManagement.csproj" />
   </ItemGroup>
 
   <ItemGroup>

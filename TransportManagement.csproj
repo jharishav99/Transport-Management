@@ -25,4 +25,11 @@
     <Folder Include="wwwroot\images\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="TransportManagement.Tests\**" />
+    <Content Remove="TransportManagement.Tests\**" />
+    <EmbeddedResource Remove="TransportManagement.Tests\**" />
+    <None Remove="TransportManagement.Tests\**" />
+  </ItemGroup>
+
 </Project>
